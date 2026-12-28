@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GarasiCCTV website</title>
+<meta name="claude:search" content="Website draft for Garasi CCTV, an installer of CCTV, smart home, networking and electrical systems. One long page in Indonesian: beranda, tentang, solusi, proyek, kontak. Red and black look with a realistic 3D security camera, a red garage roller door and a miniature house that animate on scroll, plus a CCTV monitor with sample project scenes. Landing page, company profile.">
+<meta name="description" content="Garasi CCTV memasang kamera pengawas, jaringan, kelistrikan, dan smart home untuk rumah dan tempat usaha di Padang sejak 2014.">
+<link rel="icon" href="assets/img/ikon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<div id="stage" aria-hidden="true"></div>
+
+<header>
+ <a class="brand" href="#beranda"><img src="assets/img/logo-putih.png" width="1008" height="166" alt="Garasi CCTV"></a>
+ <button id="menu" aria-label="Buka menu" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
+ <nav id="nav" aria-label="Menu utama"><a href="#beranda">Beranda</a><a href="#tentang">Tentang</a><a href="#solusi">Solusi</a><a href="#proyek">Proyek</a><a class="cta" href="#kontak">Kontak</a></nav>
+</header>
+
+<main>
+<section id="beranda"><div>
+ <h1>Pergi dengan tenang, rumah dan usahamu tetap terpantau</h1>
+ <p>Sejak 2014, Garasi CCTV di Padang memasang kamera pengawas, dari menentukan titiknya sampai gambarnya bisa kamu buka di HP.</p>
+ <div class="row"><a class="btn w" href="#kontak">Minta survei lokasi</a><a class="btn k" href="#solusi">Lihat cara kerjanya</a></div>
+</div></section>
+
+<section id="tentang" class="left"><div class="panel">
+ <article data-stop="about"><div class="in rise">
+  <h2>Menjaga rumah dan tempat usaha sejak 2014</h2>
+  <p>Kamera yang bagus tetap percuma kalau salah posisi, jaringannya putus, atau listriknya tidak stabil. Karena itu Garasi CCTV menangani semuanya sebagai satu sistem.</p>
+  <ul class="bidang">
+   <li><h3>CCTV</h3><p>Kamera dan perekam untuk memantau area penting.</p></li>
+   <li><h3>Smart home</h3><p>Smart lock, pagar otomatis, dan perangkat lain yang diatur dari HP.</p></li>
+   <li><h3>Jaringan</h3><p>Koneksi yang menghubungkan kamera, perekam, dan HP.</p></li>
+   <li><h3>Kelistrikan</h3><p>Jalur daya yang aman untuk semua perangkat.</p></li>
+  </ul>
+ </div></article>
+ <article data-stop="about2"><div class="in rise">
+  <h2>Pekerjaan rapi, dan kamu paham cara memakainya</h2>
+  <ul class="facts">
+   <li><h3>Setiap kamera punya alasan</h3><p>Pintu, kasir, parkiran, dan jalur masuk kami dahulukan. Kamu membayar kamera yang memang berguna.</p></li>
+   <li><h3>Kabel tertata dan mudah dilacak</h3><p>Jalurnya terlindung dan berlabel, jadi perbaikan nanti tidak perlu bongkar sana sini.</p></li>
+   <li><h3>Selesai saat kamu sudah bisa</h3><p>Kami dampingi sampai kamu sendiri yang membuka siaran langsung dan memutar ulang rekaman.</p></li>
+  </ul>
+ </div></article>
+</div></section>
+
+<section id="solusi" class="right"><div class="panel" id="steps"></div></section>
+
+<section id="proyek">
+ <div class="top rise"><h2>Lihat lokasi dari mata kameranya</h2><p>Setiap tempat punya titik rawan sendiri. Pilih lokasi, lalu ganti kamera untuk melihat area yang dijaga.</p></div>
+ <div class="wall rise">
+  <figure class="screen"><canvas id="feed" width="1120" height="630" role="img" aria-label="Contoh tampilan kamera CCTV"></canvas><div class="osd"><span><i></i><b id="camname"></b></span><span id="clock"></span></div></figure>
+  <div class="info"><h3 id="pt"></h3><p id="pd"></p><dl id="pl"></dl><div class="seg" id="cams" role="group" aria-label="Pilih kamera"></div></div>
+ </div>
+ <div class="thumbs" id="thumbs"></div>
+ <p class="note">Gambar dan angka di bagian ini adalah ilustrasi, bukan dokumentasi proyek asli.</p>
+</section>
+
+<section id="kontak" class="left"><div class="panel"><article data-stop="contact"><div class="in rise">
+ <h2>Apa yang ingin kamu jaga?</h2>
+ <p>Ceritakan lokasinya di sini. Pesanmu langsung tersusun, kamu tinggal mengirimnya lewat WhatsApp.</p>
+ <form id="form">
+  <label for="nama">Nama<input id="nama" autocomplete="name" required></label>
+  <label for="lokasi">Kota atau area<input id="lokasi" autocomplete="address-level2" required></label>
+  <label class="f" for="jenis">Jenis tempat<select id="jenis"><option>Rumah</option><option>Toko atau kafe</option><option>Gudang</option><option>Kantor</option><option>Lainnya</option></select></label>
+  <label class="f" for="pesan">Area yang ingin dipantau<textarea id="pesan" placeholder="Contoh: pagar depan, carport, dan pintu samping"></textarea></label>
+  <button class="btn b f">Susun pesan</button>
+ </form>
+ <div id="out" hidden><pre id="msg" tabindex="-1"></pre><div class="row"><a class="btn b" id="wa" href="https://wa.me/6285110519799" target="_blank" rel="noopener">Buka di WhatsApp</a><button class="btn g" id="copy" type="button">Salin pesan</button></div><p class="note" id="stat" role="status">Pesan baru terkirim setelah kamu menekan kirim di WhatsApp.</p></div>
+ <dl class="reach"><div><dt>WhatsApp</dt><dd><a href="https://wa.me/6285110519799" target="_blank" rel="noopener">0851-1051-9799</a></dd></div><div><dt>Instagram</dt><dd><a href="https://www.instagram.com/garasicctvpdg/" target="_blank" rel="noopener">@garasicctvpdg</a></dd></div><div><dt>Email</dt><dd><a href="mailto:info@garasicctv.com">info@garasicctv.com</a></dd></div><div><dt>Alamat</dt><dd><a href="https://www.google.com/maps/search/?api=1&amp;query=Jln.+Pulau+Karam+No.+135%2C+Padang" target="_blank" rel="noopener">Jln. Pulau Karam No. 135, Padang</a></dd></div></dl>
+</div></article></div></section>
+</main>
+<footer><div><a class="brand" href="#beranda"><img src="assets/img/logo-putih.png" width="1008" height="166" alt="Garasi CCTV" loading="lazy"></a><p>Smart home, CCTV, jaringan, dan kelistrikan sejak 2014.<br>Jln. Pulau Karam No. 135, Padang</p></div><ul><li><a href="#tentang">Tentang</a></li><li><a href="#solusi">Solusi</a></li><li><a href="#proyek">Proyek</a></li><li><a href="#kontak">Kontak</a></li><li><a href="https://www.instagram.com/garasicctvpdg/" target="_blank" rel="noopener">Instagram</a></li></ul></footer>
+
+<script src="js/site.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="js/scene.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
