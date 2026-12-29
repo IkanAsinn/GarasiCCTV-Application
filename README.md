@@ -18,6 +18,15 @@ Lalu buka http://localhost:8000. Membuka `index.html` langsung dari folder tidak
 - `assets/img`: logo dan gambar contoh proyek
 - `blender/`: skrip pembuat aset 3D
 
+## Deploy
+
+Setiap push ke `main` diuji dulu, lalu di-deploy ke Dokploy oleh `.github/workflows/deploy.yml`. Bisa juga dijalankan manual dari tab Actions.
+
+Pengaturan sekali di awal:
+
+- Dokploy: Provider mengarah ke repo ini dengan branch `main`, Build Type `Dockerfile`, port domain `80`, dan Auto Deploy dimatikan supaya tidak deploy dua kali
+- GitHub: secret `DOKPLOY_API_KEY` berisi API key dari profil Dokploy
+
 ## Membuat ulang aset 3D
 
 Butuh Blender 5.2 dan Python dengan numpy serta Pillow. `<out>` adalah folder sementara.

@@ -1,0 +1,72 @@
+name: Deploy ke Dokploy
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['blender/**', 'README.md']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  uji:
+    name: Uji image
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build -t situs .
+      - name: Pastikan halaman dan aset terbuka
+        run: |
+          docker run -d --name situs -p 8080:80 situs
+          curl -fsS --retry 10 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:8080/
+          for f in $(git ls-files index.html css js assets); do
+            curl -fsS -o /dev/null -w "%{http_code} %{content_type} $f\n" "http://localhost:8080/$f"
+          done
+
+  deploy:
+    name: Deploy
+    needs: uji
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: dokploy
+    env:
+      DOKPLOY_URL: https://dokploy.garasicctv.com
+      DOKPLOY_APP_ID: SS5-UMDc79AlNTZvMmU8F
+      DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
+      JUDUL: GitHub ${{ github.sha }} (${{ github.run_id }}.${{ github.run_attempt }})
+    steps:
+      - name: Minta Dokploy men-deploy
+        run: |
+          if [ -z "$DOKPLOY_API_KEY" ]; then
+            echo "::error::Secret DOKPLOY_API_KEY belum diisi di Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+          jq -n --arg id "$DOKPLOY_APP_ID" --arg judul "$JUDUL" '{applicationId: $id, title: $judul}' |
+            curl -fsS --max-time 60 -o /dev/null -X POST "$DOKPLOY_URL/api/application.deploy" \
+              -H "x-api-key: $DOKPLOY_API_KEY" -H 'Content-Type: application/json' --data-binary @-
+          echo "Permintaan deploy diterima."
+
+      - name: Tunggu sampai selesai
+        run: |
+          for i in $(seq "${PERCOBAAN:-120}"); do
+            status=$(curl -fsS --max-time 20 -H "x-api-key: $DOKPLOY_API_KEY" \
+              "$DOKPLOY_URL/api/deployment.all?applicationId=$DOKPLOY_APP_ID" |
+              jq -r --arg judul "$JUDUL" 'first(.[] | select(.title == $judul) | .status) // "antre"') || status="belum terbaca"
+            echo "Status: $status"
+            case "$status" in
+              done) exit 0 ;;
+              error|cancelled) echo "::error::Deploy gagal. Lihat log di tab Deployments aplikasi di Dokploy."; exit 1 ;;
+            esac
+            sleep "${JEDA:-5}"
+          done
+          echo "::error::Deploy belum selesai setelah 10 menit. Cek di Dokploy."
+          exit 1
