@@ -40,6 +40,13 @@ jobs:
           for f in $(git ls-files index.html robots.txt sitemap.xml css js assets); do
             curl -fsS -o /dev/null -w "%{http_code} %{content_type} $f\n" "http://localhost:8080/$f"
           done
+          # Files in the versioned folders must be cacheable, the page itself must not
+          page=$(curl -fsS http://localhost:8080/)
+          assets=$(grep -oE 'assets-[0-9a-f]{8}' <<<"$page" | head -1)
+          for f in $(grep -oE 'code-[0-9a-f]{8}/[a-z/.]+' <<<"$page" | sort -u) "$assets"/3d/{garage,camera}.bin "$assets/img/poster.jpg"; do
+            curl -fsS -D - -o /dev/null "http://localhost:8080/$f" | grep -i '^cache-control: .*immutable'
+          done
+          curl -fsS -D - -o /dev/null http://localhost:8080/ | grep -i '^cache-control: no-cache'
 
       - name: Push image to GHCR
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'

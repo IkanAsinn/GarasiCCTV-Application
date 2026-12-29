@@ -1,6 +1,7 @@
 *
 !nginx.conf
 !index.html
+!version.sh
 !robots.txt
 !sitemap.xml
 !css
