@@ -10,56 +10,77 @@ on:
 permissions:
   contents: read
 
+env:
+  IMAGE: ghcr.io/ikanasinn/garasicctv-application
+
 defaults:
   run:
     shell: bash
 
 jobs:
-  test:
-    name: Test image
+  image:
+    name: Build image
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v6
+
       - name: Build image
-        run: docker build -t site .
+        run: |
+          docker build -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" .
+
       - name: Check that the page and assets load
         run: |
-          docker run -d --name site -p 8080:80 site
+          docker run -d --name site -p 8080:80 "$IMAGE:$GITHUB_SHA"
           curl -fsS --retry 10 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:8080/
           for f in $(git ls-files index.html css js assets); do
             curl -fsS -o /dev/null -w "%{http_code} %{content_type} $f\n" "http://localhost:8080/$f"
           done
 
+      - name: Push image to GHCR
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push --all-tags "$IMAGE"
+
   deploy:
     name: Deploy
-    needs: test
+    needs: image
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
       group: dokploy
     env:
-      DOKPLOY_URL: https://dokploy.garasicctv.com
+      DOKPLOY_URL: ${{ vars.DOKPLOY_URL }}
       DOKPLOY_APP_ID: SS5-UMDc79AlNTZvMmU8F
       DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
       DEPLOY_TITLE: GitHub ${{ github.sha }} (${{ github.run_id }}.${{ github.run_attempt }})
     steps:
-      - name: Check Dokploy settings
+      - name: Check configuration
         run: |
-          if [ -z "$DOKPLOY_API_KEY" ]; then
-            echo "::error::The DOKPLOY_API_KEY secret is missing. Add it in Settings > Secrets and variables > Actions."
+          if [ -z "$DOKPLOY_URL" ] || [ -z "$DOKPLOY_API_KEY" ]; then
+            echo "::error::Set the DOKPLOY_URL variable and the DOKPLOY_API_KEY secret in Settings > Secrets and variables > Actions."
             exit 1
           fi
-          # This log is public: print only these fields, because the response also contains environment variables.
-          curl -fsS --max-time 20 -H "x-api-key: $DOKPLOY_API_KEY" \
-            "$DOKPLOY_URL/api/application.one?applicationId=$DOKPLOY_APP_ID" |
-            jq -r --arg repo "$GITHUB_REPOSITORY" '
-              "Source: \(.sourceType)", "Build type: \(.buildType)", "Auto deploy: \(.autoDeploy)",
-              (if .buildType != "dockerfile" then "::warning::Build Type should be Dockerfile." else empty end),
-              (if .sourceType == "github" and "\(.owner)/\(.repository)" != $repo then "::warning::The GitHub provider is not set to \($repo)." else empty end),
-              (if .sourceType == "github" and .branch != "main" then "::warning::The branch should be main." else empty end),
-              (if .sourceType == "git" and (.customGitUrl // "") == "" then "::warning::The Git provider has no repository URL." else empty end)'
+          # Dokploy pulls the image without logging in, so the package must be public.
+          if ! docker manifest inspect "$IMAGE:$GITHUB_SHA" > /dev/null; then
+            echo "::error::$IMAGE cannot be pulled anonymously. Change the package visibility to Public in its settings on GitHub."
+            exit 1
+          fi
+
+      - name: Set the image in Dokploy
+        run: |
+          jq -n --arg id "$DOKPLOY_APP_ID" --arg image "$IMAGE:$GITHUB_SHA" \
+            '{applicationId: $id, dockerImage: $image, username: null, password: null, registryUrl: null}' |
+            curl -fsS --max-time 20 -o /dev/null -X POST "$DOKPLOY_URL/api/application.saveDockerProvider" \
+              -H "x-api-key: $DOKPLOY_API_KEY" -H 'Content-Type: application/json' --data-binary @-
 
       - name: Trigger deployment
         run: |

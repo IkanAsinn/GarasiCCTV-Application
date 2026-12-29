@@ -20,12 +20,12 @@ Lalu buka http://localhost:8000. Membuka `index.html` langsung dari folder tidak
 
 ## Deploy
 
-Setiap push ke `main` diuji dulu, lalu di-deploy ke Dokploy oleh `.github/workflows/deploy.yml`. Bisa juga dijalankan manual dari tab Actions.
+Setiap push ke `main` menjalankan `.github/workflows/deploy.yml`: image dibangun dan diuji, disimpan di `ghcr.io/ikanasinn/garasicctv-application`, lalu Dokploy menarik dan menjalankannya. Bisa juga dijalankan manual dari tab Actions.
 
 Pengaturan sekali di awal:
 
-- Dokploy: Provider mengarah ke repo ini dengan branch `main`, Build Type `Dockerfile`, port domain `80`, dan Auto Deploy dimatikan supaya tidak deploy dua kali
-- GitHub: secret `DOKPLOY_API_KEY` berisi API key dari profil Dokploy
+- GitHub: variable `DOKPLOY_URL` (tanpa garis miring di akhir), secret `DOKPLOY_API_KEY`, dan package di GHCR dibuat Public
+- Dokploy: domain aplikasi memakai port `80`. Provider Docker dan image-nya diatur otomatis oleh workflow
 
 ## Membuat ulang aset 3D
 
