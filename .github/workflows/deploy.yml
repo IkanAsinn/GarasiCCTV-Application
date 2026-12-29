@@ -20,7 +20,7 @@ defaults:
 jobs:
   image:
     name: Build image
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm # The Dokploy server is ARM64
     timeout-minutes: 10
     permissions:
       contents: read
