@@ -1,4 +1,4 @@
-name: Deploy ke Dokploy
+name: Deploy to Dokploy
 
 on:
   push:
@@ -15,16 +15,17 @@ defaults:
     shell: bash
 
 jobs:
-  uji:
-    name: Uji image
+  test:
+    name: Test image
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6
-      - run: docker build -t situs .
-      - name: Pastikan halaman dan aset terbuka
+      - name: Build image
+        run: docker build -t site .
+      - name: Check that the page and assets load
         run: |
-          docker run -d --name situs -p 8080:80 situs
+          docker run -d --name site -p 8080:80 site
           curl -fsS --retry 10 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:8080/
           for f in $(git ls-files index.html css js assets); do
             curl -fsS -o /dev/null -w "%{http_code} %{content_type} $f\n" "http://localhost:8080/$f"
@@ -32,7 +33,7 @@ jobs:
 
   deploy:
     name: Deploy
-    needs: uji
+    needs: test
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -42,31 +43,43 @@ jobs:
       DOKPLOY_URL: https://dokploy.garasicctv.com
       DOKPLOY_APP_ID: SS5-UMDc79AlNTZvMmU8F
       DOKPLOY_API_KEY: ${{ secrets.DOKPLOY_API_KEY }}
-      JUDUL: GitHub ${{ github.sha }} (${{ github.run_id }}.${{ github.run_attempt }})
+      DEPLOY_TITLE: GitHub ${{ github.sha }} (${{ github.run_id }}.${{ github.run_attempt }})
     steps:
-      - name: Minta Dokploy men-deploy
+      - name: Check Dokploy settings
         run: |
           if [ -z "$DOKPLOY_API_KEY" ]; then
-            echo "::error::Secret DOKPLOY_API_KEY belum diisi di Settings > Secrets and variables > Actions."
+            echo "::error::The DOKPLOY_API_KEY secret is missing. Add it in Settings > Secrets and variables > Actions."
             exit 1
           fi
-          jq -n --arg id "$DOKPLOY_APP_ID" --arg judul "$JUDUL" '{applicationId: $id, title: $judul}' |
+          # This log is public: print only these fields, because the response also contains environment variables.
+          curl -fsS --max-time 20 -H "x-api-key: $DOKPLOY_API_KEY" \
+            "$DOKPLOY_URL/api/application.one?applicationId=$DOKPLOY_APP_ID" |
+            jq -r --arg repo "$GITHUB_REPOSITORY" '
+              "Source: \(.sourceType)", "Build type: \(.buildType)", "Auto deploy: \(.autoDeploy)",
+              (if .buildType != "dockerfile" then "::warning::Build Type should be Dockerfile." else empty end),
+              (if .sourceType == "github" and "\(.owner)/\(.repository)" != $repo then "::warning::The GitHub provider is not set to \($repo)." else empty end),
+              (if .sourceType == "github" and .branch != "main" then "::warning::The branch should be main." else empty end),
+              (if .sourceType == "git" and (.customGitUrl // "") == "" then "::warning::The Git provider has no repository URL." else empty end)'
+
+      - name: Trigger deployment
+        run: |
+          jq -n --arg id "$DOKPLOY_APP_ID" --arg title "$DEPLOY_TITLE" '{applicationId: $id, title: $title}' |
             curl -fsS --max-time 60 -o /dev/null -X POST "$DOKPLOY_URL/api/application.deploy" \
               -H "x-api-key: $DOKPLOY_API_KEY" -H 'Content-Type: application/json' --data-binary @-
-          echo "Permintaan deploy diterima."
+          echo "Deployment requested."
 
-      - name: Tunggu sampai selesai
+      - name: Wait for deployment to finish
         run: |
-          for i in $(seq "${PERCOBAAN:-120}"); do
+          for i in $(seq 120); do
             status=$(curl -fsS --max-time 20 -H "x-api-key: $DOKPLOY_API_KEY" \
               "$DOKPLOY_URL/api/deployment.all?applicationId=$DOKPLOY_APP_ID" |
-              jq -r --arg judul "$JUDUL" 'first(.[] | select(.title == $judul) | .status) // "antre"') || status="belum terbaca"
+              jq -r --arg title "$DEPLOY_TITLE" 'first(.[] | select(.title == $title) | .status) // "queued"') || status=unknown
             echo "Status: $status"
             case "$status" in
               done) exit 0 ;;
-              error|cancelled) echo "::error::Deploy gagal. Lihat log di tab Deployments aplikasi di Dokploy."; exit 1 ;;
+              error|cancelled) echo "::error::Deployment failed. See the log in the application's Deployments tab in Dokploy."; exit 1 ;;
             esac
-            sleep "${JEDA:-5}"
+            sleep 5
           done
-          echo "::error::Deploy belum selesai setelah 10 menit. Cek di Dokploy."
+          echo "::error::Deployment did not finish within 10 minutes. Check it in Dokploy."
           exit 1
