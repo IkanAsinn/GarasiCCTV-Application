@@ -37,7 +37,7 @@ jobs:
         run: |
           docker run -d --name site -p 8080:80 "$IMAGE:$GITHUB_SHA"
           curl -fsS --retry 10 --retry-delay 1 --retry-all-errors -o /dev/null http://localhost:8080/
-          for f in $(git ls-files index.html css js assets); do
+          for f in $(git ls-files index.html robots.txt sitemap.xml css js assets); do
             curl -fsS -o /dev/null -w "%{http_code} %{content_type} $f\n" "http://localhost:8080/$f"
           done
 

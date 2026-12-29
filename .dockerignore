@@ -1,6 +1,8 @@
 *
 !nginx.conf
 !index.html
+!robots.txt
+!sitemap.xml
 !css
 !js
 !assets

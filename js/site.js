@@ -1,12 +1,20 @@
 /* Isi halaman, menu, monitor proyek, dan formulir. Tetap jalan walau 3D gagal dimuat. */
 const $=i=>document.getElementById(i);
-const STEPS=[
- ['Survei','Titik yang tepat dulu, baru alatnya','Kami datang, melihat pintu masuk, area gelap, dan sudut yang tertutup. Kamu menerima rencana titik kamera sebelum memutuskan apa pun.',['Pemetaan sudut buta','Kamera yang sesuai untuk dalam atau luar ruangan','Perkiraan lama rekaman tersimpan']],
- ['Pemasangan','Terpasang kokoh, kabel tertata rapi','Kamera, perekam, jaringan, dan daya dipasang sebagai satu sistem. Kabelnya mengikuti garis bangunan supaya tempatmu tetap enak dilihat.',['Kamera IP atau analog','Perekam NVR atau DVR','Penataan jaringan dan daya']],
- ['Pantau dari HP','Semua kamera ada di genggamanmu','Sedang di kantor, di jalan, atau di luar kota, kamu tetap bisa mengecek. Akses juga bisa dibagi ke keluarga atau karyawan.',['Siaran langsung kapan saja','Putar ulang sesuai jam yang dicari','Akses terpisah untuk tiap orang']],
- ['Perawatan','Satu kamera mati, segera kami tangani','Kamera baru terasa penting saat rekamannya dibutuhkan. Kami memeriksa sistem baru maupun lama supaya siap di saat itu.',['Cek kamera, rekaman, dan hard disk','Perbaikan sistem yang sudah ada','Tambah atau pindah titik kamera']]];
-const tick='<svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11.5 4.5 4.5L18 6.5"/></svg>';
-$('steps').innerHTML=STEPS.map(([k,t,p,l],i)=>`<article data-stop="s${i}"><div class="in rise"><p class="kind">${k}</p><h2>${t}</h2><p>${p}</p><ul class="ticks">${l.map(x=>`<li>${tick}<span>${x}</span></li>`).join('')}</ul></div></article>`).join('');
+/* ---------- layar muat ----------
+   Tiap bagian diberi bobot sesuai ukuran unduhannya. Bagian yang gagal tetap dihitung selesai supaya halaman selalu terbuka. */
+const PART={halaman:6,gambar:11,garasi:60,kamera:7,tekstur:12,siap:4},got={},html=document.documentElement,behind=[...document.querySelectorAll('header,main,footer')];
+let idle;
+function reveal(){clearTimeout(idle);html.classList.remove('loading');behind.forEach(e=>e.inert=false)}
+function progress(k,f){
+ if(!html.classList.contains('loading')||f<=(got[k]||0))return;got[k]=Math.min(1,f);
+ const n=Object.keys(PART).reduce((a,k)=>a+PART[k]*(got[k]||0),0),v=Math.floor(n+.001);
+ $('bar').firstElementChild.style.transform=`scaleX(${n/100})`;$('bar').setAttribute('aria-valuenow',v);$('pct').textContent=v+'%';
+ clearTimeout(idle);v>=100?setTimeout(reveal,250):idle=setTimeout(reveal,15000)}
+const skip3d=()=>['garasi','kamera','tekstur','siap'].forEach(k=>progress(k,1));
+if(html.classList.contains('loading')){behind.forEach(e=>e.inert=true);idle=setTimeout(reveal,15000);setTimeout(()=>$('skip').classList.add('on'),8000)}
+$('skip').onclick=reveal;
+const opened=()=>{progress('halaman',1);if(!window.scene3d)skip3d()};
+document.readyState==='complete'?opened():addEventListener('load',opened);
 const PROJ=[
  {f:'rumah',n:'Rumah tinggal',d:'Tamu, paket, dan kendaraan terlihat sejak dari pagar sampai pintu depan.',l:[['Kamera','4 titik'],['Area','Luar ruangan'],['Perekam','NVR 4 kanal'],['Akses','HP keluarga']],c:['Carport','Pagar depan']},
  {f:'toko',n:'Minimarket',d:'Kasir dan lorong rak terpantau bersamaan, jadi selisih stok lebih mudah ditelusuri.',l:[['Kamera','6 titik'],['Area','Dalam ruangan'],['Perekam','NVR 8 kanal'],['Akses','Pemilik toko']],c:['Lorong rak','Kasir']},
@@ -15,6 +23,7 @@ const PROJ=[
 const src=(p,c)=>`assets/img/proyek/${PROJ[p].f}-${c}.jpg`,shots={};
 const shotOf=(p,c)=>shots[p+'-'+c]||(shots[p+'-'+c]=Object.assign(new Image,{src:src(p,c)}));
 let cur=0,cam=0;
+{let n=0;const all=PROJ.flatMap((p,i)=>p.c.map((_,c)=>shotOf(i,c)));all.forEach(im=>im.decode().catch(()=>{}).then(()=>progress('gambar',++n/all.length)))}
 $('thumbs').innerHTML=PROJ.map((p,i)=>`<button id="th${i}"><img src="${src(i,0)}" width="1280" height="720" alt="" loading="lazy">${p.n}</button>`).join('');
 function show(){
  const p=PROJ[cur];$('pt').textContent=p.n;$('pd').textContent=p.d;$('camname').textContent=p.c[cam];
@@ -25,12 +34,13 @@ function show(){
 /* monitor: gambar bergeser pelan seperti kamera PTZ, ditambah bintik sensor */
 const fx=$('feed').getContext('2d'),grain=document.createElement('canvas');grain.width=grain.height=256;
 {const g=grain.getContext('2d'),d=g.createImageData(256,256);for(let i=0;i<d.data.length;i+=4){d.data[i]=d.data[i+1]=d.data[i+2]=Math.random()*255;d.data[i+3]=20}g.putImageData(d,0,0)}
+const dots=fx.createPattern(grain,'repeat');
 const calm=matchMedia('(prefers-reduced-motion: reduce)');
 function feed(t){
  const im=shotOf(cur,cam),w=1120,h=630;if(!im.complete||!im.naturalWidth)return;
  const z=.9,u=im.naturalWidth*(1-z)*(.5+.5*Math.sin(t*.22)),v=im.naturalHeight*(1-z)*(.5+.3*Math.sin(t*.15+1));
  fx.drawImage(im,u,v,im.naturalWidth*z,im.naturalHeight*z,0,0,w,h);
- const o=calm.matches?0:Math.random()*256|0,q=calm.matches?0:Math.random()*256|0;fx.save();fx.translate(-o,-q);fx.fillStyle=fx.createPattern(grain,'repeat');fx.fillRect(o,q,w,h);fx.restore()}
+ const o=calm.matches?0:Math.random()*256|0,q=calm.matches?0:Math.random()*256|0;fx.save();fx.translate(-o,-q);fx.fillStyle=dots;fx.fillRect(o,q,w,h);fx.restore()}
 let feedOn=false,last=0;new IntersectionObserver(e=>feedOn=e[0].isIntersecting).observe($('feed'));
 const loop=t=>{requestAnimationFrame(loop);if(feedOn&&!calm.matches&&t-last>40){last=t;feed(t/1000)}};requestAnimationFrame(loop);
 PROJ.forEach((_,i)=>$('th'+i).onclick=()=>{cur=i;cam=0;show()});
@@ -50,5 +60,6 @@ document.documentElement.classList.add('js');
 const seen=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting&&e.target.classList.add('seen')),{rootMargin:'0px 0px -8% 0px'});
 document.querySelectorAll('.rise').forEach(e=>seen.observe(e));
 const secs=[...document.querySelectorAll('main>section')];
-const mark=()=>{let id='beranda';for(const s of secs)if(s.getBoundingClientRect().top<innerHeight*.45)id=s.id;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
-addEventListener('scroll',mark,{passive:true});mark();
+let here='',due=0;
+const mark=()=>{due=0;let id='beranda';for(const s of secs)if(s.getBoundingClientRect().top<innerHeight*.45)id=s.id;if(id===here)return;here=id;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current'))};
+addEventListener('scroll',()=>{due||(due=requestAnimationFrame(mark))},{passive:true});mark();

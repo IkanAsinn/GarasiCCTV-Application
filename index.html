@@ -3,16 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>GarasiCCTV website</title>
-<meta name="claude:search" content="Website draft for Garasi CCTV, an installer of CCTV, smart home, networking and electrical systems. One long page in Indonesian: beranda, tentang, solusi, proyek, kontak. Red and black look with a realistic 3D security camera, a red garage roller door and a miniature house that animate on scroll, plus a CCTV monitor with sample project scenes. Landing page, company profile.">
+<title>GarasiCCTV</title>
+<meta name="claude:search" content="Website Garasi CCTV, jasa pasang CCTV, smart home, jaringan, dan kelistrikan di Padang. Satu halaman: beranda, tentang, solusi, proyek, kontak.">
 <meta name="description" content="Garasi CCTV memasang kamera pengawas, jaringan, kelistrikan, dan smart home untuk rumah dan tempat usaha di Padang sejak 2014.">
-<link rel="icon" href="assets/img/ikon.png">
+<link rel="canonical" href="https://garasicctv.com/">
+<meta name="theme-color" content="#0b0b0c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="id_ID">
+<meta property="og:site_name" content="GarasiCCTV">
+<meta property="og:title" content="GarasiCCTV">
+<meta property="og:description" content="Garasi CCTV memasang kamera pengawas, jaringan, kelistrikan, dan smart home untuk rumah dan tempat usaha di Padang sejak 2014.">
+<meta property="og:url" content="https://garasicctv.com/">
+<meta property="og:image" content="https://garasicctv.com/assets/img/bagikan.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Kamera CCTV putih di depan pintu garasi merah dengan logo Garasi CCTV">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "LocalBusiness", "@id": "https://garasicctv.com/#usaha", "name": "Garasi CCTV", "alternateName": "GarasiCCTV", "url": "https://garasicctv.com/", "description": "Garasi CCTV memasang kamera pengawas, jaringan, kelistrikan, dan smart home untuk rumah dan tempat usaha di Padang sejak 2014.", "foundingDate": "2014", "telephone": "+6285110519799", "email": "info@garasicctv.com", "image": "https://garasicctv.com/assets/img/bagikan.jpg", "logo": "https://garasicctv.com/assets/img/ikon.png", "address": {"@type": "PostalAddress", "streetAddress": "Jln. Pulau Karam No. 135", "addressLocality": "Padang", "addressRegion": "Sumatera Barat", "addressCountry": "ID"}, "areaServed": {"@type": "City", "name": "Padang"}, "sameAs": ["https://www.instagram.com/garasicctvpdg/"], "knowsAbout": ["CCTV", "Smart home", "Jaringan", "Kelistrikan"]}</script>
+<link rel="icon" type="image/png" sizes="192x192" href="assets/img/ikon.png">
+<link rel="apple-touch-icon" href="assets/img/ikon-apple.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
 <link rel="stylesheet" href="css/site.css">
+<script>/* layar muat hanya dipakai kalau JavaScript jalan, dan tetap terbuka kalau site.js gagal dimuat */
+document.documentElement.classList.add('loading');setTimeout(()=>window.progress||document.documentElement.classList.remove('loading'),12000)</script>
 </head>
 <body>
+<div id="load"><div>
+ <img src="assets/img/logo-putih.png" width="1008" height="166" alt="Garasi CCTV">
+ <div id="bar" role="progressbar" aria-label="Memuat halaman" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+ <p id="pct" aria-hidden="true">0%</p>
+ <button class="btn g" id="skip" type="button">Lihat tanpa menunggu</button>
+</div></div>
 <div id="stage" aria-hidden="true"></div>
 
 <header>
@@ -49,7 +72,20 @@
  </div></article>
 </div></section>
 
-<section id="solusi" class="right"><div class="panel" id="steps"></div></section>
+<section id="solusi" class="right"><div class="panel" id="steps">
+ <article data-stop="s0"><div class="in rise"><p class="kind">Survei</p>
+  <h2>Titik yang tepat dulu, baru alatnya</h2><p>Kami datang, melihat pintu masuk, area gelap, dan sudut yang tertutup. Kamu menerima rencana titik kamera sebelum memutuskan apa pun.</p>
+  <ul class="ticks"><li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11.5 4.5 4.5L18 6.5"/></svg><span>Pemetaan sudut buta</span></li><li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11.5 4.5 4.5L18 6.5"/></svg><span>Kamera yang sesuai untuk dalam atau luar ruangan</span></li><li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11.5 4.5 4.5L18 6.5"/></svg><span>Perkiraan lama rekaman tersimpan</span></li></ul></div></article>
+ <article data-stop="s1"><div class="in rise"><p class="kind">Pemasangan</p>
+  <h2>Terpasang kokoh, kabel tertata rapi</h2><p>Kamera, perekam, jaringan, dan daya dipasang sebagai satu sistem. Kabelnya mengikuti garis bangunan supaya tempatmu tetap enak dilihat.</p>
+  <ul class="ticks"><li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11.5 4.5 4.5L18 6.5"/></svg><span>Kamera IP atau analog</span></li><li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11.5 4.5 4.5L18 6.5"/></svg><span>Perekam NVR atau DVR</span></li><li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11.5 4.5 4.5L18 6.5"/></svg><span>Penataan jaringan dan daya</span></li></ul></div></article>
+ <article data-stop="s2"><div class="in rise"><p class="kind">Pantau dari HP</p>
+  <h2>Semua kamera ada di genggamanmu</h2><p>Sedang di kantor, di jalan, atau di luar kota, kamu tetap bisa mengecek. Akses juga bisa dibagi ke keluarga atau karyawan.</p>
+  <ul class="ticks"><li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11.5 4.5 4.5L18 6.5"/></svg><span>Siaran langsung kapan saja</span></li><li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11.5 4.5 4.5L18 6.5"/></svg><span>Putar ulang sesuai jam yang dicari</span></li><li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11.5 4.5 4.5L18 6.5"/></svg><span>Akses terpisah untuk tiap orang</span></li></ul></div></article>
+ <article data-stop="s3"><div class="in rise"><p class="kind">Perawatan</p>
+  <h2>Satu kamera mati, segera kami tangani</h2><p>Kamera baru terasa penting saat rekamannya dibutuhkan. Kami memeriksa sistem baru maupun lama supaya siap di saat itu.</p>
+  <ul class="ticks"><li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11.5 4.5 4.5L18 6.5"/></svg><span>Cek kamera, rekaman, dan hard disk</span></li><li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11.5 4.5 4.5L18 6.5"/></svg><span>Perbaikan sistem yang sudah ada</span></li><li><svg viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 11.5 4.5 4.5L18 6.5"/></svg><span>Tambah atau pindah titik kamera</span></li></ul></div></article>
+</div></section>
 
 <section id="proyek">
  <div class="top rise"><h2>Lihat lokasi dari mata kameranya</h2><p>Setiap tempat punya titik rawan sendiri. Pilih lokasi, lalu ganti kamera untuk melihat area yang dijaga.</p></div>
