@@ -16,10 +16,10 @@ $('skip').onclick=reveal;
 const opened=()=>{progress('halaman',1);if(!window.scene3d)skip3d()};
 document.readyState==='complete'?opened():addEventListener('load',opened);
 const PROJ=[
- {f:'rumah',n:'Rumah tinggal',d:'Tamu, paket, dan kendaraan terlihat sejak dari pagar sampai pintu depan.',l:[['Kamera','4 titik'],['Area','Luar ruangan'],['Perekam','NVR 4 kanal'],['Akses','HP keluarga']],c:['Carport','Pagar depan']},
- {f:'toko',n:'Minimarket',d:'Kasir dan lorong rak terpantau bersamaan, jadi selisih stok lebih mudah ditelusuri.',l:[['Kamera','6 titik'],['Area','Dalam ruangan'],['Perekam','NVR 8 kanal'],['Akses','Pemilik toko']],c:['Lorong rak','Kasir']},
- {f:'gudang',n:'Gudang',d:'Kamera tinggi mengikuti perjalanan barang dari pintu bongkar sampai rak.',l:[['Kamera','12 titik'],['Area','Rak dan bongkar muat'],['Perekam','NVR 16 kanal'],['Akses','Kepala gudang']],c:['Jalur rak','Area bongkar']},
- {f:'kantor',n:'Kantor',d:'Pintu masuk dan ruang kerja terjaga tanpa membuat karyawan merasa diintai.',l:[['Kamera','8 titik'],['Area','Lobi dan ruang kerja'],['Perekam','NVR 8 kanal'],['Akses','Admin kantor']],c:['Ruang kerja','Pintu masuk']}];
+ {f:'rumah',n:'Rumah tinggal',d:'Siapa yang datang, paket yang sampai, dan motor di carport kelihatan dari HP.',l:[['Kamera','4 titik'],['Area','Luar ruangan'],['Perekam','NVR 4 kanal'],['Akses','HP keluarga']],c:['Carport','Pagar depan']},
+ {f:'toko',n:'Minimarket',d:'Kasir dan lorong rak kelihatan bersamaan, jadi lebih gampang dicek kalau ada barang yang selisih.',l:[['Kamera','6 titik'],['Area','Dalam ruangan'],['Perekam','NVR 8 kanal'],['Akses','Pemilik toko']],c:['Lorong rak','Kasir']},
+ {f:'gudang',n:'Gudang',d:'Barang bisa kamu ikuti dari pintu bongkar sampai masuk rak.',l:[['Kamera','12 titik'],['Area','Rak dan bongkar muat'],['Perekam','NVR 16 kanal'],['Akses','Kepala gudang']],c:['Jalur rak','Area bongkar']},
+ {f:'kantor',n:'Kantor',d:'Pintu masuk dan ruang kerja terjaga, tanpa bikin karyawan merasa diawasi terus.',l:[['Kamera','8 titik'],['Area','Lobi dan ruang kerja'],['Perekam','NVR 8 kanal'],['Akses','Admin kantor']],c:['Ruang kerja','Pintu masuk']}];
 const src=(p,c)=>`assets/img/proyek/${PROJ[p].f}-${c}.jpg`,shots={};
 const shotOf=(p,c)=>shots[p+'-'+c]||(shots[p+'-'+c]=Object.assign(new Image,{src:src(p,c)}));
 let cur=0,cam=0;
@@ -51,6 +51,14 @@ const setMenu=o=>{$('nav').classList.toggle('open',o);$('menu').setAttribute('ar
 $('menu').onclick=()=>setMenu(!$('nav').classList.contains('open'));
 $('nav').onclick=()=>setMenu(false);
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('nav').classList.contains('open')){setMenu(false);$('menu').focus()}});
+/* mode terang dan gelap */
+const label=()=>{const d=html.classList.contains('gelap');$('tema').setAttribute('aria-pressed',d);$('tema').title=d?'Mode terang':'Mode gelap'};label();
+$('tema').onclick=()=>{
+ const swap=()=>{const d=html.classList.toggle('gelap');try{localStorage.tema=d?'gelap':'terang'}catch{}label()};
+ if(calm.matches)return swap();
+ if(!document.startViewTransition){html.classList.add('ganti');swap();setTimeout(()=>html.classList.remove('ganti'),450);return}
+ const b=$('tema').getBoundingClientRect(),x=b.left+b.width/2,y=b.top+b.height/2,r=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+ document.startViewTransition(swap).ready.then(()=>html.animate({clipPath:[`circle(0 at ${x}px ${y}px)`,`circle(${r}px at ${x}px ${y}px)`]},{duration:650,easing:'cubic-bezier(.4,0,.2,1)',pseudoElement:'::view-transition-new(root)'})).catch(()=>{})};
 $('form').onsubmit=e=>{e.preventDefault();const v=i=>$(i).value.trim();
  $('msg').textContent=`Halo Garasi CCTV, saya ${v('nama')} di ${v('lokasi')}. Saya ingin survei CCTV untuk ${v('jenis').toLowerCase()}.`+(v('pesan')?`\nArea yang ingin dipantau: ${v('pesan')}`:'');
  $('wa').href='https://wa.me/6285110519799?text='+encodeURIComponent($('msg').textContent);
